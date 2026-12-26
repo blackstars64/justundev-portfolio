@@ -62,6 +62,8 @@ Scripts :
 | `npm run build` | build de production |
 | `npm run fumee` | test de fumée Playwright : chaque page publique s'ouvre sans erreur |
 | `npm run publication` | contrôle de ce qui est publié sur le site |
+| `npm run images` | prépare les photos des projets : lit `.apports/<slug>/` (jamais commité), applique l'orientation, réduit à 1600 px de large au plus et écrit `public/projets/<slug>/<nom>.webp` sans aucune métadonnée (ni EXIF, ni position GPS) ; une image de moins de 1200 px de large est refusée, jamais agrandie |
+| `npm test` | essais des outils (`tools/`), avec le lanceur intégré de Node |
 
 Le test de fumée sert le build de production avec une base jetable et sans aucun
 secret. Il demande un build et le dossier `.ci/` :
@@ -105,8 +107,8 @@ src/
   lib/                base de données, mails, utilitaires serveur
   styles/             styles globaux, variables et mixins SCSS
 public/               images et fichiers statiques
-tests/                test de fumée Playwright
-tools/                contrôle de publication, contrôles locaux
+tests/                test de fumée Playwright ; outils/ : essais des outils
+tools/                contrôle de publication, préparation des images, contrôles locaux
 config/               liste des projets publiables
 .gitea/workflows/     intégration continue
 ```

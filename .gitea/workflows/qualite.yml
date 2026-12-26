@@ -47,6 +47,8 @@ jobs:
         run: npm run lint
       - name: Typage
         run: npm run typecheck
+      - name: Essais des outils
+        run: npm test
 
   fumee:
     name: Build et fumée

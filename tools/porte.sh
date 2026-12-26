@@ -22,7 +22,7 @@ while [ $# -gt 0 ]; do
 		--rev) REV="$2"; shift 2 ;;
 		--seulement) SEULEMENT="$2"; shift 2 ;;
 		-h|--help)
-			echo "Usage : tools/porte.sh [--rev <révision>] [--seulement lint,typage,build,fumee,publication,gitleaks]"
+			echo "Usage : tools/porte.sh [--rev <révision>] [--seulement lint,typage,essais,build,fumee,publication,gitleaks]"
 			exit 0 ;;
 		*) echo "porte : option inconnue $1" >&2; exit 2 ;;
 	esac
@@ -47,6 +47,7 @@ echo "▶ porte : révision ${SHA:0:7}, export $EXPORT"
 npm ci --no-audit --no-fund --loglevel=error >/dev/null || tombe "npm ci"
 if joue lint; then npm run -s lint || tombe lint; fi
 if joue typage; then npm run -s typecheck || tombe typage; fi
+if joue essais; then npm run -s test || tombe essais; fi
 if joue build || joue fumee; then npm run -s build >/dev/null || tombe build; fi
 FUMEE_A_LA_CI=""
 if joue fumee && [ "${PORTE_SANS_NAVIGATEUR:-}" = "1" ]; then
