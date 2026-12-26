@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { Resend } from 'resend';
+import { getResend } from '@/lib/mail';
 
-const resend = new Resend(process.env.RESEND_API_KEY);
 
 // ── Rate limiting — par IP (en mémoire, suffisant pour un portfolio) ──────────
 const RATE_LIMIT = 3;         // max envois
@@ -97,8 +96,8 @@ export async function POST(req: NextRequest) {
 
   // Destination
   const to = process.env.CONTACT_TO_EMAIL;
-  if (!to) {
-    console.error('CONTACT_TO_EMAIL non défini');
+  if (!to || !process.env.RESEND_API_KEY) {
+    console.error('CONTACT_TO_EMAIL ou RESEND_API_KEY non défini');
     return NextResponse.json({ error: 'Configuration serveur manquante.' }, { status: 500 });
   }
 
@@ -106,7 +105,7 @@ export async function POST(req: NextRequest) {
   const safeNom     = sanitize(trimmedNom);
   const safeMessage = sanitize(trimmedMessage);
 
-  const { data, error } = await resend.emails.send({
+  const { data, error } = await getResend().emails.send({
     from: 'Portfolio <contact@justundev.fr>',
     to,
     replyTo: trimmedEmail,

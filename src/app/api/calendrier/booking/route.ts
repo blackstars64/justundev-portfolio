@@ -3,10 +3,9 @@
 // =============================================================================
 
 import { NextRequest, NextResponse } from 'next/server';
-import { Resend } from 'resend';
+import { getResend } from '@/lib/mail';
 import { createBooking, getSlotById, isCalendrierPublic } from '@/lib/calendar';
 
-const resend = new Resend(process.env.RESEND_API_KEY);
 
 function sanitize(str: string): string {
   return str.replace(/</g, '&lt;').replace(/>/g, '&gt;').trim();
@@ -68,7 +67,7 @@ export async function POST(req: NextRequest) {
     const safeMessage = sanitize(trimMessage);
     const slotLabel   = `${slot.date} de ${slot.heure_debut} à ${slot.heure_fin}`;
 
-    await resend.emails.send({
+    await getResend().emails.send({
       from: 'Portfolio <contact@justundev.fr>',
       to,
       replyTo: trimEmail,
@@ -83,7 +82,7 @@ export async function POST(req: NextRequest) {
       text: `Nom : ${trimNom}\nEmail : ${trimEmail}\nCréneau : ${slotLabel}\n\n${trimMessage}`,
     });
 
-    await resend.emails.send({
+    await getResend().emails.send({
       from: "Just'un Dev <contact@justundev.fr>",
       to: trimEmail,
       subject: 'Votre demande de RDV a bien été reçue',

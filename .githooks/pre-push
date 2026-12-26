@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Fiche PF-2 : la porte locale joue avant chaque push. `git push --no-verify` est interdit.
+# À régler une fois par clone : git config core.hooksPath .githooks
+set -euo pipefail
+racine=$(git rev-parse --show-toplevel)
+while read -r _ref_local sha_local _ref_distante _sha_distant; do
+	# Une suppression de branche n'a rien à vérifier.
+	[ "$sha_local" = "0000000000000000000000000000000000000000" ] && continue
+	"$racine/tools/porte.sh" --rev "$sha_local"
+done
