@@ -8,7 +8,7 @@
   },
   "figes": ["gardiens-arcana", "caskshop", "blackdesk", "tiktok-live-game"],
   "bot": "brain-blackstars",
-  "analyse": ["src", "public"],
+  "analyse": ["src", "public", "README.md", ".env.example"],
   "motifs_interdits": [
     { "nom": "adresse de bouclage", "motif": "\\b127\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\b" },
     { "nom": "localhost", "motif": "\\blocalhost\\b" },
