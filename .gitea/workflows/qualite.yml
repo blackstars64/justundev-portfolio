@@ -37,10 +37,10 @@ jobs:
           # Le runner donne aux jobs une adresse interne de la forge, injoignable
           # depuis le conteneur (cf. blacky, BK-15) : on force l'adresse publique.
           github-server-url: ${{ vars.FORGE_URL }}
-      - name: Installer Node.js 22 (cache npm)
+      - name: Installer Node.js 24 (cache npm)
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
       - run: npm ci
       - name: Lint
@@ -57,10 +57,10 @@ jobs:
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
           github-server-url: ${{ vars.FORGE_URL }}
-      - name: Installer Node.js 22 (cache npm)
+      - name: Installer Node.js 24 (cache npm)
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
       - run: npm ci
       - name: Build de production, sans aucun secret
@@ -80,10 +80,10 @@ jobs:
         with:
           github-server-url: ${{ vars.FORGE_URL }}
           fetch-depth: 0
-      - name: Installer Node.js 22
+      - name: Installer Node.js 24
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: 22
+          node-version: 24
       # Sur une PR, la base est la branche visée et l'auteur celui de la PR : la règle
       # des projets figés est jouée. Sur un push vers main, seules les deux premières.
       - name: Ce qui sort sur le site public
