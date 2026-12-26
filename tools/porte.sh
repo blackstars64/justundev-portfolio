@@ -9,6 +9,9 @@
 # Règles tenues ici :
 # - au premier rouge, sortie non nulle et nom du contrôle tombé ;
 # - un outil absent est un échec dit tel quel, jamais un contrôle sauté ;
+# - une seule exception, dite à l'écran : PORTE_SANS_NAVIGATEUR=1 (posé là où aucun
+#   navigateur ne peut démarrer, comme le bac à sable du bot) laisse la fumée à la CI,
+#   qui l'exige avant toute fusion. La ligne finale le répète ;
 # - aucun secret de l'application : la base est un fichier jetable dans l'export.
 set -euo pipefail
 
@@ -45,7 +48,11 @@ npm ci --no-audit --no-fund --loglevel=error >/dev/null || tombe "npm ci"
 if joue lint; then npm run -s lint || tombe lint; fi
 if joue typage; then npm run -s typecheck || tombe typage; fi
 if joue build || joue fumee; then npm run -s build >/dev/null || tombe build; fi
-if joue fumee; then
+FUMEE_A_LA_CI=""
+if joue fumee && [ "${PORTE_SANS_NAVIGATEUR:-}" = "1" ]; then
+	FUMEE_A_LA_CI=1
+	echo "⏭️ porte : fumée laissée à la CI (PORTE_SANS_NAVIGATEUR=1 : aucun navigateur ne démarre ici)"
+elif joue fumee; then
 	# Le Chromium de la machine, s'il existe : rien à télécharger.
 	if [ -z "${PLAYWRIGHT_CHROMIUM:-}" ] && command -v chromium >/dev/null; then
 		export PLAYWRIGHT_CHROMIUM=$(command -v chromium)
@@ -75,4 +82,8 @@ if joue gitleaks; then
 	fi
 	"$cache/gitleaks" git --no-banner --redact --log-opts="$SHA" "$DEPOT" 2>/dev/null || tombe gitleaks
 fi
-echo "✅ porte : verte (révision ${SHA:0:7})"
+if [ -n "$FUMEE_A_LA_CI" ]; then
+	echo "✅ porte : verte, sans la fumée, laissée à la CI (révision ${SHA:0:7})"
+else
+	echo "✅ porte : verte (révision ${SHA:0:7})"
+fi
