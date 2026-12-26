@@ -1,0 +1,119 @@
+# Fiche PF-2 : les checks exigés avant toute fusion dans dev/autonome, preprod et main.
+# Auteur et contributeur : Blackstars
+#
+# Le dépôt est recopié sur une vitrine publique : aucune adresse interne ni aucun
+# terme interdit ici. L'adresse publique de la forge vient de la variable du dépôt
+# FORGE_URL ; la liste des termes interdits, du secret PUBLICATION_INTERDITS.
+#
+# Aucun secret de l'application en CI : pas de clé Resend, pas de jeton Turso. La
+# base est un fichier jetable ; aucun mail ne peut partir.
+name: Qualité
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qualite-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TURSO_DATABASE_URL: file:.ci/ci.db
+
+jobs:
+  lint:
+    name: Lint et typage
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          # Le runner donne aux jobs une adresse interne de la forge, injoignable
+          # depuis le conteneur (cf. blacky, BK-15) : on force l'adresse publique.
+          github-server-url: ${{ vars.FORGE_URL }}
+      - name: Installer Node.js 22 (cache npm)
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Typage
+        run: npm run typecheck
+
+  fumee:
+    name: Build et fumée
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          github-server-url: ${{ vars.FORGE_URL }}
+      - name: Installer Node.js 22 (cache npm)
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build de production, sans aucun secret
+        run: mkdir -p .ci && npm run build
+      - name: Installer Chromium pour Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Test de fumée
+        run: npm run fumee
+
+  publication:
+    name: Publication
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Récupérer tout l'historique
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          github-server-url: ${{ vars.FORGE_URL }}
+          fetch-depth: 0
+      - name: Installer Node.js 22
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      # Sur une PR, la base est la branche visée et l'auteur celui de la PR : la règle
+      # des projets figés est jouée. Sur un push vers main, seules les deux premières.
+      - name: Ce qui sort sur le site public
+        env:
+          PUBLICATION_INTERDITS: ${{ secrets.PUBLICATION_INTERDITS }}
+          PUBLICATION_BASE: ${{ github.base_ref && format('origin/{0}', github.base_ref) || '' }}
+          PUBLICATION_AUTEUR: ${{ github.event.pull_request.user.login }}
+        run: node tools/publication.mjs
+
+  gitleaks:
+    name: Secrets (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GITLEAKS_VERSION: "8.30.1"
+      GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+    steps:
+      - name: Récupérer tout l'historique
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          github-server-url: ${{ vars.FORGE_URL }}
+          fetch-depth: 0
+      # Binaire officiel, vérifié par sa somme SHA-256.
+      - name: Installer gitleaks (version et somme figées)
+        run: |
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSLo "$RUNNER_TEMP/$archive" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/$archive"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/$archive" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" gitleaks
+      # --redact : une fuite trouvée n'est pas recopiée en clair dans les journaux.
+      - name: Rechercher des secrets dans l'historique
+        run: '"$RUNNER_TEMP/gitleaks" git --no-banner --redact --verbose .'

@@ -69,13 +69,17 @@ export default function AdminCalendrierPage() {
       setAuthError('Secret incorrect.');
       return;
     }
+    setDataLoading(true);
     setAuthed(true);
   }
 
   // ── Load data ────────────────────────────────────────────────────────────────
 
-  const loadData = useCallback(async () => {
-    setDataLoading(true);
+  // La lecture (lireDonnees) ne touche pas à l'état ; appliquer() le remplit, dans le
+  // `.then` d'une promesse. L'effet n'appelle donc aucun setState de façon synchrone
+  // (règle react-hooks/set-state-in-effect). L'indicateur de chargement est levé par
+  // l'appelant : la connexion ou le bouton « Actualiser ».
+  const lireDonnees = useCallback(async () => {
     const h = headers();
 
     const [bRes, sRes, cRes] = await Promise.all([
@@ -89,16 +93,30 @@ export default function AdminCalendrierPage() {
       sRes.json(),
       cRes.json(),
     ]);
-
-    setBookings(bData.bookings ?? []);
-    setSlots(sData.slots ?? []);
-    setIsPublic(cData.public ?? true);
-    setDataLoading(false);
+    return { bData, sData, cData };
   }, [headers]);
 
+  const appliquer = useCallback(
+    ({ bData, sData, cData }: Awaited<ReturnType<typeof lireDonnees>>) => {
+      setBookings(bData.bookings ?? []);
+      setSlots(sData.slots ?? []);
+      setIsPublic(cData.public ?? true);
+      setDataLoading(false);
+    },
+    [],
+  );
+
+  const loadData = useCallback(() => {
+    setDataLoading(true);
+    return lireDonnees().then(appliquer);
+  }, [lireDonnees, appliquer]);
+
   useEffect(() => {
-    if (authed) loadData();
-  }, [authed, loadData]);
+    if (!authed) return;
+    let annule = false;
+    lireDonnees().then((d) => { if (!annule) appliquer(d); });
+    return () => { annule = true; };
+  }, [authed, lireDonnees, appliquer]);
 
   // ── Booking actions ──────────────────────────────────────────────────────────
 
@@ -244,7 +262,7 @@ export default function AdminCalendrierPage() {
         {tab === 'demandes' && (
           <div className={styles.tabContent}>
             {bookings.length === 0 ? (
-              <p className={styles.empty}>Aucune demande pour l'instant.</p>
+              <p className={styles.empty}>Aucune demande pour l’instant.</p>
             ) : (
               <div className={styles.bookingList}>
                 {bookings.map(b => (
@@ -400,8 +418,8 @@ export default function AdminCalendrierPage() {
               <h2 className={styles.sectionTitle}>Visibilité du calendrier</h2>
               <p className={styles.paramDesc}>
                 Quand le calendrier est <strong>privé</strong>, la page&nbsp;
-                <code>/calendrier</code> affiche un message "sur demande" — aucun
-                créneau n'est visible.
+                <code>/calendrier</code> affiche un message « sur demande » — aucun
+                créneau n’est visible.
               </p>
               <div className={styles.toggleRow}>
                 <span className={styles.toggleLabel}>
