@@ -37,6 +37,10 @@ et ouvrir dans le navigateur l'adresse affichée dans le terminal (port 3000).
 
 Pour servir le build de production : `npm run build` puis `npm run start`.
 
+Si la machine a sa propre libvips installée, `npm ci` tente de compiler sharp
+(la préparation des images) et échoue : lancer plutôt
+`SHARP_IGNORE_GLOBAL_LIBVIPS=1 npm ci`, qui prend ses binaires précompilés.
+
 ## Variables d'environnement et scripts de qualité
 
 Les noms attendus sont listés dans [`.env.example`](.env.example), sans valeur.

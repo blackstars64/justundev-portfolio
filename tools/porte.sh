@@ -42,6 +42,9 @@ git -C "$DEPOT" archive "$SHA" | tar -x -C "$EXPORT"
 cd "$EXPORT"
 mkdir -p .ci
 export TURSO_DATABASE_URL="file:.ci/porte.db" RESEND_API_KEY="" TURSO_AUTH_TOKEN=""
+# sharp prend ses binaires précompilés, comme en CI : une libvips installée sur la
+# machine lui ferait tenter une compilation depuis les sources (node-gyp absent).
+export SHARP_IGNORE_GLOBAL_LIBVIPS=1
 
 echo "▶ porte : révision ${SHA:0:7}, export $EXPORT"
 npm ci --no-audit --no-fund --loglevel=error >/dev/null || tombe "npm ci"
