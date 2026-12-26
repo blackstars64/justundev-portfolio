@@ -4,7 +4,7 @@
 // =============================================================================
 // Auteur et contributeur : Blackstars
 //
-// Trois règles, lues dans config/publication.json :
+// Quatre règles, les trois premières lues dans config/publication.json :
 //   1. liste fermée : chaque projet de src/data/projets.ts est publiable ou figé,
 //      sinon rouge (un projet hors liste n'entre que si l'owner l'ajoute) ;
 //      un projet publiable dont le code n'est pas visible n'a pas de lienRepo ;
@@ -12,7 +12,11 @@
 //      ~/.config/justundev-portfolio/publication-interdits.txt) ni adresse interne
 //      dans le contenu ni dans les noms de fichier de `analyse` ;
 //   3. projets figés : quand le changement vient du bot, leurs entrées dans
-//      projets.ts et leurs images (public/projets/<slug>*) ne bougent pas.
+//      projets.ts et leurs images (public/projets/<slug>*) ne bougent pas ;
+//   4. images sans métadonnée : aucune image sous public/, quel qu'en soit l'auteur,
+//      ne porte encore d'EXIF, de position GPS, de XMP, d'IPTC, de commentaire ni de
+//      date (tools/metadonnees.mjs, JavaScript pur : la CI ne fait pas `npm ci`) ;
+//      un format non vérifiable ou un fichier illisible est rouge.
 //
 // Une liste de termes absente est ROUGE, jamais un contrôle sauté. Un terme trouvé
 // n'est jamais recopié dans la sortie : seuls le fichier, la ligne et le numéro du
@@ -31,7 +35,8 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { join, relative, resolve } from 'node:path';
+import { extname, join, relative, resolve } from 'node:path';
+import { estImage, metadonnees } from './metadonnees.mjs';
 
 const RACINE = resolve(process.argv[2] ?? '.');
 const fautes = [];
@@ -144,10 +149,24 @@ if (!base) {
   }
 }
 
+// ── 4. Les images sans métadonnée ───────────────────────────────────────────
+
+const images = parcourir('public').filter((f) => estImage(f));
+for (const fichier of images) {
+  const rel = relative(RACINE, fichier);
+  try {
+    const blocs = metadonnees(readFileSync(fichier), extname(fichier));
+    if (blocs.length) fautes.push(`${rel} : métadonnées encore présentes (${blocs.join(', ')})`);
+  } catch (erreur) {
+    fautes.push(`${rel} : ${erreur.message}`);
+  }
+}
+
 for (const n of notes) console.log(`· ${n}`);
 if (fautes.length) {
   for (const f of fautes) console.error(`✗ ${f}`);
   console.error(`publication : ${fautes.length} faute(s)`);
   process.exit(1);
 }
-console.log(`✓ publication : ${tete.length} projets dans la liste, ${termes.length} termes interdits cherchés`);
+console.log(`✓ publication : ${tete.length} projets dans la liste, ${termes.length} termes interdits cherchés, `
+  + `${images.length} images sans métadonnée`);

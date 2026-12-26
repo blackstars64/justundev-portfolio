@@ -45,6 +45,44 @@ for (const route of ROUTES) {
   });
 }
 
+// ── Gabarit étude de cas ────────────────────────────────────────────────────
+// Les projets qui l'utilisent sont tirés des données. Leurs blocs sortent dans
+// l'ordre voulu, le bloc des visuels seulement s'il y a des visuels, chaque image
+// a un texte alternatif, et l'appel à l'action mène au calendrier et au contact.
+
+const ETUDES = projets.filter((p) => p.etudeDeCas);
+
+test('au moins un projet utilise le gabarit étude de cas', () => {
+  expect(ETUDES.length, 'aucun projet avec etudeDeCas : les tests du gabarit seraient vides').toBeGreaterThan(0);
+});
+
+for (const projet of ETUDES) {
+  test(`étude de cas /projets/${projet.slug} : blocs, visuels et appel à l'action`, async ({ page }) => {
+    const visuels = projet.etudeDeCas!.visuels ?? [];
+    await page.goto(`/projets/${projet.slug}`);
+
+    const blocs = await page.locator('[data-bloc]').evaluateAll((els) =>
+      els.map((e) => e.getAttribute('data-bloc')));
+    expect(blocs, `blocs de /projets/${projet.slug}`).toEqual([
+      'probleme',
+      'solution',
+      'resultat',
+      ...(visuels.length > 0 ? ['visuels'] : []),
+      'stack',
+      'action',
+    ]);
+
+    const alts = await page.locator('[data-bloc="visuels"] img').evaluateAll((els) =>
+      els.map((e) => e.getAttribute('alt') ?? ''));
+    expect(alts, 'une image par visuel').toHaveLength(visuels.length);
+    for (const alt of alts) expect(alt.trim(), 'texte alternatif vide').not.toBe('');
+
+    const action = page.locator('[data-bloc="action"]');
+    await expect(action.locator('a[href="/calendrier"]')).toHaveCount(1);
+    await expect(action.locator('a[href="/contact"]')).toHaveCount(1);
+  });
+}
+
 for (const route of ['/robots.txt', '/sitemap.xml', '/opengraph-image']) {
   test(`fumée ${route}`, async ({ request }) => {
     const r = await request.get(route);
