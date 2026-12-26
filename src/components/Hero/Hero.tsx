@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useRef, useState } from 'react';
 import styles from './Hero.module.scss';
 
@@ -93,8 +94,8 @@ export default function Hero() {
 
           {/* CTAs */}
           <div className={styles.ctas}>
-            <a href="/projets" className={styles.btnPrimary}>Voir mes projets</a>
-            <a href="/contact" className={styles.btnOutline}>Me contacter</a>
+            <Link href="/projets" className={styles.btnPrimary}>Voir mes projets</Link>
+            <Link href="/contact" className={styles.btnOutline}>Me contacter</Link>
           </div>
 
           {/* Stack badges */}

@@ -1,0 +1,19 @@
+{
+  "_": "Ce qui peut être publié sur le site (fiche PF-11, décisions de l'owner du 26/12). Lu par tools/publication.mjs. Les termes nominatifs interdits ne sont PAS ici : le dépôt est publié sur une vitrine publique. Ils vivent dans le secret de la forge PUBLICATION_INTERDITS (CI) et dans ~/.config/justundev-portfolio/publication-interdits.txt (porte locale).",
+  "publiables": {
+    "blacktcg": {},
+    "digigame": {},
+    "blacky": { "code_visible": false },
+    "blacktask": { "code_visible": false }
+  },
+  "figes": ["gardiens-arcana", "caskshop", "blackdesk", "tiktok-live-game"],
+  "bot": "brain-blackstars",
+  "analyse": ["src", "public"],
+  "motifs_interdits": [
+    { "nom": "adresse de bouclage", "motif": "\\b127\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\b" },
+    { "nom": "localhost", "motif": "\\blocalhost\\b" },
+    { "nom": "réseau privé 10/8", "motif": "\\b10\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\b" },
+    { "nom": "réseau privé 192.168/16", "motif": "\\b192\\.168\\.\\d{1,3}\\.\\d{1,3}\\b" },
+    { "nom": "réseau privé 172.16/12", "motif": "\\b172\\.(1[6-9]|2\\d|3[01])\\.\\d{1,3}\\.\\d{1,3}\\b" }
+  ]
+}

@@ -3,11 +3,10 @@
 // =============================================================================
 
 import { NextRequest, NextResponse } from 'next/server';
-import { Resend } from 'resend';
+import { getResend } from '@/lib/mail';
 import { checkAdminAuth } from '@/lib/adminAuth';
 import { getBookingById, getSlotById, updateBookingStatus } from '@/lib/calendar';
 
-const resend = new Resend(process.env.RESEND_API_KEY);
 
 function sanitize(str: string): string {
   return str.replace(/</g, '&lt;').replace(/>/g, '&gt;').trim();
@@ -57,7 +56,7 @@ export async function PATCH(
     const safeNom = sanitize(booking.nom);
 
     if (status === 'confirmed') {
-      await resend.emails.send({
+      await getResend().emails.send({
         from: "Just'un Dev <contact@justundev.fr>",
         to: booking.email,
         subject: 'Votre RDV est confirmé ✓',
@@ -72,7 +71,7 @@ export async function PATCH(
         text: `Bonjour ${booking.nom},\n\nVotre RDV pour ${slotLabel} est confirmé. À bientôt !\n\n— Blackstars64 / Just'un Dev`,
       });
     } else {
-      await resend.emails.send({
+      await getResend().emails.send({
         from: "Just'un Dev <contact@justundev.fr>",
         to: booking.email,
         subject: 'Demande de RDV — suite',

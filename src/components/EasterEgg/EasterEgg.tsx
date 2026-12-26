@@ -41,6 +41,14 @@ export default function EasterEgg() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rafRef = useRef<number>(0);
 
+  // L'animation repart du début à chaque ouverture. Remise à zéro ici, au moment
+  // d'ouvrir : dans un effet qui suivait `active`, elle déclenchait un rendu en cascade.
+  function ouvrir() {
+    setLineIdx(0);
+    setCharIdx(0);
+    setActive(true);
+  }
+
   // ── Global keyboard listener ──────────────────────────────────────────────
 
   useEffect(() => {
@@ -50,29 +58,20 @@ export default function EasterEgg() {
       // Konami code
       konamiRef.current = [...konamiRef.current, e.key].slice(-KONAMI.length);
       if (konamiRef.current.join(',') === KONAMI.join(',')) {
-        setActive(true);
+        ouvrir();
         return;
       }
 
       // "blackstars" typed sequence
       if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
         bufRef.current = (bufRef.current + e.key.toLowerCase()).slice(-SECRET.length);
-        if (bufRef.current === SECRET) setActive(true);
+        if (bufRef.current === SECRET) ouvrir();
       }
     }
 
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
-
-  // ── Reset animation when toggled ──────────────────────────────────────────
-
-  useEffect(() => {
-    if (active) {
-      setLineIdx(0);
-      setCharIdx(0);
-    }
-  }, [active]);
 
   // ── Typewriter ────────────────────────────────────────────────────────────
 
