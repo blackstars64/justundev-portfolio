@@ -42,3 +42,8 @@ next-env.d.ts
 
 # SQLite data
 /data/
+
+# Essais (fiche PF-2)
+/.ci/
+/test-results/
+/playwright-report/
