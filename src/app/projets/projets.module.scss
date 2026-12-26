@@ -136,6 +136,12 @@
   color: $status-success;
 }
 
+.statut_En_service {
+  background: rgba($status-success, 0.1);
+  border: 1px solid rgba($status-success, 0.3);
+  color: $status-success;
+}
+
 .statut_En_dev {
   background: rgba($status-warning, 0.1);
   border: 1px solid rgba($status-warning, 0.3);
