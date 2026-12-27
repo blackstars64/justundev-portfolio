@@ -163,3 +163,13 @@ test('renovate.json : les workflows de .gitea/ sont lus', () => {
   const re = new RegExp(motif.slice(1, -1));
   assert.ok(re.test('.gitea/workflows/qualite.yml'));
 });
+
+test('renovate.json : les noms de branche n\'ont pas de « / » (la forge refuse %2F)', () => {
+  assert.equal(config.branchPrefix, 'renovate-');
+  assert.ok(!config.branchPrefix.includes('/'));
+  assert.ok(!('additionalBranchPrefix' in config), 'un préfixe additionnel pourrait réintroduire un « / »');
+});
+
+test('renovate.json : le lockfile est dédupliqué après chaque mise à jour npm', () => {
+  assert.ok(config.postUpdateOptions.includes('npmDedupe'));
+});
