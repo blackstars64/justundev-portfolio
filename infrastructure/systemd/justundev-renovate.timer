@@ -1,0 +1,22 @@
+# =============================================================================
+# justundev-renovate.timer — Renovate une fois par jour (modèle)
+# =============================================================================
+# Auteur et contributeur : Blackstars
+#
+# À copier dans ~/.config/systemd/user/ avec justundev-renovate.service, puis :
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now justundev-renovate.timer
+# Persistent=true : une passe manquée (PC éteint) est jouée au prochain démarrage.
+# =============================================================================
+
+[Unit]
+Description=Just'un Dev — Renovate une fois par jour
+
+[Timer]
+OnCalendar=*-*-* 11:00:00
+Persistent=true
+RandomizedDelaySec=1h
+Unit=justundev-renovate.service
+
+[Install]
+WantedBy=timers.target
