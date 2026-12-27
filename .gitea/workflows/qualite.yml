@@ -24,6 +24,9 @@ concurrency:
 
 env:
   TURSO_DATABASE_URL: file:.ci/ci.db
+  # sharp (préparation des images) prend toujours ses binaires précompilés, même si
+  # le runner porte une libvips : sinon il tenterait de se compiler.
+  SHARP_IGNORE_GLOBAL_LIBVIPS: "1"
 
 jobs:
   lint:
@@ -47,6 +50,8 @@ jobs:
         run: npm run lint
       - name: Typage
         run: npm run typecheck
+      - name: Essais des outils
+        run: npm test
 
   fumee:
     name: Build et fumée

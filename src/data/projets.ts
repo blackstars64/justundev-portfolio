@@ -7,17 +7,39 @@ export interface ProjetSection {
   contenu: string;
 }
 
+export interface ProjetVisuel {
+  src: string;
+  /** Texte alternatif, obligatoire : il décrit l'image à qui ne la voit pas. */
+  alt: string;
+}
+
+/**
+ * Étude de cas orientée client. Présente, elle remplace les sections numérotées :
+ * le besoin, la solution, le résultat, puis les visuels (s'il y en a), la stack
+ * et l'appel à l'action.
+ */
+export interface EtudeDeCas {
+  /** Le problème du client, en une phrase. */
+  probleme:  string;
+  /** La solution, sans jargon. */
+  solution:  string;
+  resultat:  string;
+  /** Bloc non rendu si la liste est absente ou vide. */
+  visuels?:  ProjetVisuel[];
+}
+
 export interface Projet {
   slug:        string;
   titre:       string;
   tagline:     string;
   stack:       string[];
-  statut:      'En ligne' | 'En dev' | 'En pause' | 'Archivé';
+  statut:      'En ligne' | 'En service' | 'En dev' | 'En pause' | 'Archivé';
   image?:      string;
   logo?:       string;
   lienDemo?:   string;
   lienRepo?:   string;
   sections:    ProjetSection[];
+  etudeDeCas?: EtudeDeCas;
 }
 
 export const projets: Projet[] = [
@@ -49,6 +71,21 @@ export const projets: Projet[] = [
         contenu: "M6 marketplace : module order/ (checkout wallet atomique, confirmShipment, confirmReception, cron HOLD J+7), listing CRUD complet, pages /panier · /checkout · /mes-achats · /mes-ventes · /vendre. Prochaine étape : merger M6 → dev, tester le cycle d'achat complet en conditions réelles.",
       },
     ],
+  },
+  {
+    slug:    'blacktask',
+    titre:   'BlackTask',
+    tagline: "Une application de tâches partagées en temps réel entre les postes d'une équipe, conçue avec Kevin pour une PME.",
+    stack:   ['TypeScript', 'Fastify', 'Socket.IO', 'Prisma', 'PostgreSQL', 'React', 'Vite', 'Tauri', 'Zod'],
+    statut:  'En service',
+
+    sections: [],
+
+    etudeDeCas: {
+      probleme: "Une PME voulait que les tâches de son équipe soient partagées entre tous ses postes, et à jour sur chacun d'eux.",
+      solution: "Avec Kevin, nous avons conçu BlackTask : une application de bureau installée sur chaque poste, reliée à un serveur placé sur le réseau local de l'entreprise. Toute l'équipe voit la même liste de tâches, mise à jour en temps réel.",
+      resultat: "BlackTask est en service et utilisé chaque jour. Une tâche créée sur un poste apparaît tout de suite sur les autres, et l'outil fonctionne sans Internet.",
+    },
   },
   {
     slug:    'gardiens-arcana',

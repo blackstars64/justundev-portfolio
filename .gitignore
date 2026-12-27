@@ -48,3 +48,7 @@ next-env.d.ts
 /.ci/
 /test-results/
 /playwright-report/
+
+# Les originaux de l'owner, jamais commités : ils gardent leurs EXIF et leur
+# position GPS. Seule la sortie de `npm run images` (public/projets/) est publiée.
+/.apports/
