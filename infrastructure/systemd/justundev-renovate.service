@@ -1,0 +1,33 @@
+# =============================================================================
+# justundev-renovate.service — Renovate une fois sur le portfolio (modèle)
+# =============================================================================
+# Auteur et contributeur : Blackstars
+#
+# Service systemd UTILISATEUR, déclenché par justundev-renovate.timer. À copier
+# dans ~/.config/systemd/user/ (README, « Mises à jour des dépendances »).
+#
+# Il tourne dans un worktree à lui, ~/Dev/Gitea/justundev-portfolio-renovate,
+# remis sur origin/main avant chaque passe : le clone de travail peut être sur
+# une autre branche, et c'est le renovate.json de main que lit Renovate.
+#
+# Le jeton et l'auteur sont lus dans un fichier HORS du dépôt, en mode 600
+# (modèle : infrastructure/systemd/renovate.env.example) :
+#   install -d -m 700 ~/.config/justundev
+#   install -m 600 /dev/null ~/.config/justundev/renovate.env
+# Sans ce fichier, le service échoue au lieu de tourner sans jeton.
+# =============================================================================
+
+[Unit]
+Description=Just'un Dev — mises à jour des dépendances proposées en PR (Renovate)
+# Pas de network-online.target : le gestionnaire utilisateur ne le connaît pas.
+# Une passe sans réseau échoue (code non nul, visible dans journalctl --user) et
+# la suivante a lieu le lendemain.
+
+[Service]
+Type=oneshot
+EnvironmentFile=%h/.config/justundev/renovate.env
+ExecStartPre=/usr/bin/git -C %h/Dev/Gitea/justundev-portfolio-renovate fetch -q origin main
+ExecStartPre=/usr/bin/git -C %h/Dev/Gitea/justundev-portfolio-renovate checkout -q --detach origin/main
+ExecStart=/usr/bin/env bash %h/Dev/Gitea/justundev-portfolio-renovate/tools/renovate.sh
+# Une passe qui reste bloquée (réseau, forge) ne doit pas courir jusqu'au lendemain.
+TimeoutStartSec=1h
