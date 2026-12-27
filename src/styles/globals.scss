@@ -4,7 +4,7 @@
 
 @use 'variables' as *;
 
-// Fonts injectées via next/font/google dans layout.tsx
+// Fonts injectées via next/font/local dans layout.tsx
 // Les variables CSS --font-sans / --font-mono sont disponibles via <html className>
 
 // -----------------------------------------------------------------------------
@@ -31,7 +31,7 @@
   --status-warning:  #{$status-warning};
   --status-error:    #{$status-error};
 
-  // --font-sans / --font-mono injectées par next/font/google via layout.tsx
+  // --font-sans / --font-mono injectées par next/font/local via layout.tsx
 
   --radius-sm:   #{$radius-sm};
   --radius-md:   #{$radius-md};
