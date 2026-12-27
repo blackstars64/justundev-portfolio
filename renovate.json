@@ -3,7 +3,7 @@
   "description": [
     "Projet : Just'un Dev — portfolio",
     "Auteur et contributeur : Blackstars",
-    "Description : mises à jour des dépendances proposées en PR par Renovate (lancé par tools/renovate.sh). Les PR visent dev/autonome seulement, jamais main ni preprod, et ne sont jamais fusionnées automatiquement : chaque PR passe les checks exigés et est relue avant fusion."
+    "Description : mises à jour des dépendances proposées en PR par Renovate (lancé par tools/renovate.sh). Les branches s'appellent renovate-<sujet>, sans « / » : le serveur web devant la forge refuse un « / » encodé (%2F) dans une adresse, et Renovate, qui interroge les statuts d'une branche par son nom, prenait ce refus pour un dépôt modifié et arrêtait chaque passe. Les PR visent dev/autonome seulement, jamais main ni preprod, et ne sont jamais fusionnées automatiquement : chaque PR passe les checks exigés et est relue avant fusion."
   ],
   "baseBranchPatterns": ["dev/autonome"],
   "automerge": false,
@@ -15,6 +15,8 @@
   "ignorePaths": ["**/node_modules/**"],
   "prConcurrentLimit": 5,
   "prHourlyLimit": 2,
+  "branchPrefix": "renovate-",
+  "postUpdateOptions": ["npmDedupe"],
   "labels": ["dependances"],
   "semanticCommits": "enabled",
   "semanticCommitType": "build",
