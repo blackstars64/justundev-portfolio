@@ -78,6 +78,7 @@ export const projets: Projet[] = [
     tagline: "Une application de tâches partagées en temps réel entre les postes d'une équipe, conçue avec Kevin pour une PME.",
     stack:   ['TypeScript', 'Fastify', 'Socket.IO', 'Prisma', 'PostgreSQL', 'React', 'Vite', 'Tauri', 'Zod'],
     statut:  'En service',
+    image:   '/projets/blacktask/icone.webp',
 
     sections: [],
 
