@@ -94,6 +94,37 @@ pour qu'ils jouent avant chaque push :
 git config core.hooksPath .githooks
 ```
 
+## Mises à jour des dépendances
+
+Renovate propose les mises à jour des dépendances (npm, actions des workflows) en
+PR vers `dev/autonome`, une fois par jour. Aucune n'est fusionnée automatiquement :
+chaque PR passe les checks exigés et se relit. Next (`next` et `eslint-config-next`)
+et React ont chacun leur PR, et une montée majeure arrive seule dans la sienne.
+La configuration est `renovate.json`, lue sur `main`.
+
+`tools/renovate.sh` joue l'image officielle de Renovate, à une version figée, dans
+un conteneur jetable (Docker). Le jeton et l'auteur des commits viennent d'un
+fichier hors du dépôt, en mode 600 (modèle : `infrastructure/systemd/renovate.env.example`) :
+
+```bash
+install -d -m 700 ~/.config/justundev
+install -m 600 infrastructure/systemd/renovate.env.example ~/.config/justundev/renovate.env
+# puis remplir le fichier
+```
+
+Le timer systemd utilisateur fait une passe par jour, dans un worktree à lui remis
+sur `origin/main` avant chaque passe :
+
+```bash
+git worktree add --detach ~/Dev/Gitea/justundev-portfolio-renovate origin/main
+cp infrastructure/systemd/justundev-renovate.{service,timer} ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable --now justundev-renovate.timer
+```
+
+À la main, sans rien pousser ni ouvrir : `tools/renovate.sh --essai`, avec les
+variables du fichier d'environnement chargées.
+
 ## Structure du dépôt
 
 ```
@@ -112,9 +143,11 @@ src/
   styles/             styles globaux, variables et mixins SCSS
 public/               images et fichiers statiques
 tests/                test de fumée Playwright ; outils/ : essais des outils
-tools/                contrôle de publication, préparation des images, contrôles locaux
+tools/                contrôle de publication, préparation des images, contrôles locaux, Renovate
 config/               liste des projets publiables
 .gitea/workflows/     intégration continue
+infrastructure/       modèles systemd du timer de Renovate
+renovate.json         configuration de Renovate
 ```
 
 ---
